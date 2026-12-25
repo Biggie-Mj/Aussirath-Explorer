@@ -37,3 +37,9 @@ Les régions sont des scènes distinctes. Les passages reliés ouvrent une autre
 Distances estimées sur grille locale de 6 pixels. Échelle initiale réglable de 50 m par pixel, hauteur de 6 m par unité, amplification visuelle indépendante. Les rivières peintes ne sont pas toutes navigables. L’algorithme ne connaît ni les dangers narratifs ni tous les ponts et chemins. La visée teste uniquement le relief. Le vol est une mesure rectiligne qui ne garantit pas le franchissement des crêtes. Les temps sont des hypothèses de jeu. Les bivouacs suivent un budget quotidien, sans simulation du coucher du soleil.
 
 Les chargements sont groupés. Pas de téléchargement par région, d’édition des intérieurs, de synchronisation distante ni de migration automatique des données. Les performances iPad, le cycle hors ligne de longue durée, la reprise après veille et les gestes tactiles restent à valider sur matériel.
+
+## 1.1 · Affichage HD
+
+Le mode Retina monte à deux pixels par point avec un plafond de 3,6 mégapixels. Haute définition monte à trois pixels par point avec un plafond de 5,6 mégapixels. Le profil Économie limite le rendu à un pixel par point. La résolution réelle figure sous Options. La densité physique de l’écran borne chaque profil.
+
+Le paquet HD reste en version de données 1. La grille de 832 colonnes se découpe en bandes de 60 lignes. Le champ facultatif fine complète chaque altitude par une fraction de 1/256. Les paquets classiques restent lisibles. Un ancien lecteur ne doit pas servir à ouvrir une grille HD. Vérifiez la présence du profil Retina avant import. Conservez un export de table avant de changer de paquet. Le relief peut modifier les trajets recalculés.

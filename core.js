@@ -4,7 +4,9 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const normal=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/œ/g,'oe').replace(/[^a-z0-9]/g,'');
 const modes={'Marche':4,'Monture':7,'Traîneau':6,'Convoi':3,'Bateau':10,'Vol':18,'Libre':4,'Portail':0};
 function terrain(t,edits=[]){
- const z=Uint8Array.from(atob(t.z),c=>c.charCodeAt(0)),{n,m,w,h}=t;
+ const {n,m,w,h}=t,whole=atob(t.z),frac=t.fine?atob(t.fine):null;
+ const z=new Float32Array(n*m);
+ for(let i=0;i<z.length;i++)z[i]=whole.charCodeAt(i)+(frac?frac.charCodeAt(i)/256:0);
  for(const p of edits)for(let y=0;y<m;y++)for(let x=0;x<n;x++){
   const d=Math.hypot(x*w/(n-1)-p.x,y*h/(m-1)-p.y);
   if(d<22)z[y*n+x]=clamp(z[y*n+x]+p.d*(1-d/22),0,255)
@@ -89,7 +91,7 @@ function plan(t,c){
 }
 function validate(d){
  if(d.v!==1||!d.world||Object.keys(d.R).length!==13||Object.keys(d.D).length!==1166||Object.keys(d.A).length!==450||d.groups.length!==180||d.groups.some(g=>g.p.length!==3))throw Error('Corpus incomplet');
- for(const r in d.R){const t=d.m[r];if(!/^[A-Z]$/.test(r)||!d.W[r]||t.n*t.m!==atob(t.z).length||!t.map||!t.tex)throw Error('Région invalide')}
+ for(const r in d.R){const t=d.m[r];if(!/^[A-Z]$/.test(r)||!d.W[r]||t.n>1024||t.m>1024||t.n*t.m!==atob(t.z).length||(t.fine&&atob(t.fine).length!==t.n*t.m)||!t.map||!t.tex)throw Error('Région invalide')}
  for(const [u,p] of Object.entries(d.D)){
   const t=d.m[p.r];
   if(!/^[A-Z]\d{3}$/.test(u)||p.uid!==u||!d.A[p.a]?.spots.includes(u)||!(p.x>=0&&p.x<=t.w&&p.y>=0&&p.y<=t.h)||p.near.some(v=>!d.D[v])||p.other.some(v=>!d.A[v]))throw Error('Repère invalide '+u)

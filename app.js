@@ -108,7 +108,7 @@ document.addEventListener('change',e=>{
  case 'table':capture();switchTable(v);panel('session');break;
  case 'progress':change(()=>s.progress[get(param).a]=v);break;
  case 'date':change(()=>s.date=v);break;
- case 'quality':change(()=>s.q=+v);rebuild();break;
+ case 'quality':change(()=>s.q=+v);rebuild();requestAnimationFrame(rerender);break;
  case 'weather':change(()=>s.weather=+v);route();break;
  case 'travel':editTrip(()=>{trip.mode=v;trip.speed=modes[v]||1});break;
  case 'advance':change(()=>trip.progress=+v);rerender();action('follow');break;

@@ -30,3 +30,12 @@ if(process.argv[2]){
   assert.ok(p.length>0);console.log(ids,p.length,p.hours)
  }
 }
+// La limite des indices de WebGL 1 doit tenir sur chaque bande de 60 lignes.
+const m=terrain({n:832,m:122,w:1536,h:225,z:Buffer.alloc(832*122,10).toString('base64'),fine:Buffer.alloc(832*122,128).toString('base64')});
+assert.equal(m.at(0,0),10.5);
+const hd=mesh(m);
+for(let y=0;y<121;y++) {
+ const k=y*831*6;
+ assert.equal(hd.idx[k],y%60*832);
+ assert.equal(hd.idx[k+831*6-1],(y%60+2)*832-1)
+}
