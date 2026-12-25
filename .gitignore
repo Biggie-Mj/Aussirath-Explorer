@@ -1,0 +1,8 @@
+# Private campaign packs & local files
+*.aex
+*.zip
+*.local.*
+private/
+raw/
+node_modules/
+.DS_Store
