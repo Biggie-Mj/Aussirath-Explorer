@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10262e"><title>Aussirath · Explorer</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"></head>
+<body>
+<section id="welcome"><div><div class="sigil">✧</div><small>ATLAS DES TERRES DU NORD</small><h1>Aussirath</h1><h3>E X P L O R E R</h3><hr>
+<p id="intro">Ouvrez votre atlas privé au format .aex.<br>Il reste sur cet appareil.</p>
+<button data-do="load" class="gold">Charger mon atlas</button></div></section>
+<input id="file" type="file" hidden>
+<main id="root" hidden>
+<header><button data-do="world" class="brand">✧ <span>Aussirath</span></button><select id="region" aria-label="Région"></select>
+<nav><button data-do="atlas">Atlas</button><button data-do="trip">Trajet</button><button data-do="lore">Récits</button><button data-do="session">Table</button><button data-do="settings" title="Options" aria-label="Options">⚙</button></nav></header>
+<div id="space"><div id="view">
+<canvas id="gl"></canvas><canvas id="screen"></canvas>
+<div id="tools"><select id="mode" aria-label="Vue"><option>Relief</option><option>Carte</option><option>Terrain</option><option>Marche</option><option>Survol</option></select><button data-do="pins">Repères</button><button data-do="show">Joueurs</button></div>
+<div id="zoom"><button data-do="home" title="Vue générale">⌂</button><button data-do="in">+</button><button data-do="out">−</button><button data-do="north" id="north">N</button><button data-do="tilt">↕</button></div>
+<div id="move"><button data-do="left">↶</button><button data-do="forward">↑</button><button data-do="back">↓</button><button data-do="right">↷</button></div>
+<div id="status"></div><div id="players" hidden><button data-do="png">Image PNG</button><button data-do="pause">Pause</button><button data-do="return">Fin</button></div>
+</div>
+<aside id="panel" hidden><div id="bar"><button data-do="prev">‹ Retour</button><small id="section"></small><button data-do="close" aria-label="Fermer">×</button></div><article id="body"></article></aside>
+</div></main><div id="pause" hidden><button data-do="resume">✧ &nbsp; Reprendre</button></div><div id="toast" hidden></div>
+<script id="pack" type="application/json"></script>
+<script src="core.js"></script><script src="render.js"></script><script src="state.js"></script><script src="view.js"></script><script src="panel.js"></script><script src="app.js"></script>
+</body></html>

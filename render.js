@@ -1,13 +1,13 @@
 'use strict';
 const vs=`attribute vec3 p;attribute vec3 col;
 uniform vec3 eye,side,up,forward;uniform vec2 lens,extent;
-varying vec3 tint;varying vec2 uv;varying float depth;
+varying vec3 worldPos;varying vec3 tint;varying vec2 uv;varying float depth;
 void main(){
- vec3 v=p-eye;depth=dot(v,forward);uv=p.xz/extent;tint=col;
+ worldPos=p;vec3 v=p-eye;depth=dot(v,forward);uv=p.xz/extent;tint=col;
  gl_Position=vec4(dot(v,side)*lens.x,dot(v,up)*lens.y,1.00006*depth-.28,depth);
 }`;
 const fs=`precision highp float;
-varying vec3 tint;varying vec2 uv;varying float depth;
+varying vec3 worldPos;varying vec3 tint;varying vec2 uv;varying float depth;
 uniform sampler2D atlas;uniform vec3 haze;uniform float mist,night;
 float hash(vec2 p){return fract(sin(dot(mod(p,1000.),vec2(12.9898,78.233)))*4375.5);}
 float grain(vec2 p){
@@ -21,6 +21,13 @@ void main(){
   float g=(grain(uv*730.)+.65*grain(uv*3500.)+.35*grain(uv*10400.)-1.);
   c*=1.+g*.34*(1.-smoothstep(20.,450.,depth));
   if(tint.g<.01)c+=.045*grain(uv*vec2(1600.,20000.));
+ }
+ else if(depth<380.) {
+  vec2 q=vec2(worldPos.x+worldPos.z,worldPos.y);
+  float tile=floor(q.y*1.6);
+  float g=grain(q*vec2(1.7,3.8));
+  float seam=step(.94,fract(q.y*1.6))+step(.97,fract(q.x*.74+.5*mod(tile,2.)));
+  c*=1.+(.32*(g-.39)-.09*seam)*(1.-smoothstep(80.,380.,depth));
  }
  float f=smoothstep(0.,mist,depth);
  if(c.r<1.)c*=mix(vec3(1.),vec3(.31,.44,.67),night);
@@ -92,15 +99,48 @@ function scenery(t,r,places,quality){
    cone(x,y,b,4,9,7,0x704125);cone(x,y,b,19,.65,.4,0x654022);
    tri([x,y*0+b+6,y],[x,b+19,y],[x+10,b+6,y+3],color(0xffe6bc),1)
   }
-  const size=strong?1.7:1;
+  const size=strong?1.5:1;
+  if(strong){
+   cone(x,y,b-9,11,18,16,stone,9);
+   cone(x,y,b+2,1.3,16.3,16,0x645353,9);
+   for(let j=0;j<28;j++){
+    const a=6.283*j/28;
+    cone(x+15*Math.cos(a),y+15*Math.sin(a),b+3,1.7,1.1,1.1,stone,4,a)
+   }
+  }
+  if(camp){
+   cone(x,y,b-.4,.9,1.8,1.4,0x634845,8);
+   cone(x,y,b+.5,2.4,1.2,0,0xff8821,6);
+   for(let j=0;j<19;j++){
+    const a=j*.29,X=x+Math.sin(a)*13,Y=y+Math.cos(a)*13;
+    if(j%6)cone(X,Y,t.at(X,Y)-.7,3,.44,.28,0x74503a,4)
+   }
+  }
   for(let i=0;i<(strong?7:camp?6:4);i++){
    const a=i*2.399,d=i?(big?13:8)+rand()*3:0;
-   const X=x+d*Math.cos(a),Y=y+d*Math.sin(a),z=level?b+2:t.at(X,Y);
+   const X=x+d*Math.cos(a),Y=y+d*Math.sin(a),z=level||strong?b+2:t.at(X,Y);
    if(z<1&&!level)continue;
    const H=big?(i?10:24)*size:camp?2:4+rand()*3,R=big?(i?3.5:6):3.6;
-   cone(X,Y,z-4,H+4,R,R,stone,big?7:4);
+   if(camp){
+    if(!i)continue;
+    cone(X,Y,z-1,5,4.6,.24,i%2?0xa64c33:0xd9b57d,7);
+    cone(X,Y,z,5.6,.16,.12,0x523520,4);
+    tri([X-1,z,Y+4.4],[X,z+2.7,Y+1.6],[X+1,z,Y+4.4],color(0x392c2a),1);continue
+   }
+   cone(X,Y,z-7,H+7,R,R,stone,big?7:4);
+   cone(X,Y,z-1,1.5,R*1.1,R*1.08,0x514b49,big?7:4);
+   cone(X,Y,z+H-.48,.55,R*1.08,R*1.08,0x5d392e,big?7:4);
+   if(!big){
+    const wall=R*.72;
+    for(let j of [-1,1]){
+     cone(X+wall*j,Y+wall,z-.5,H+1,.24,.25,0x543828,4);
+     cone(X+1.61*j,Y+wall,z+H*.55,1,.48,.44,0xffce70,4);
+    }
+    cone(X,Y+wall,z-.45,3,.95,.94,0x56372b,4);
+    cone(X+1.7,Y,z+H,3.7,.64,.65,0x614748,5)
+   }
    cone(X,Y,z+H,big?H*.65:4,R*1.35,0,roof[r]||0x773932,big?7:4);
-   cone(X,Y+R*.84,z+H*.5,1.3,.62,.62,0xffb541,4);
+   if(big)cone(X,Y+R*.84,z+H*.5,1.3,.62,.62,0xffb541,4);
    if(big&&!i)cone(X,Y,z+H,2,R*1.15,R*1.13,0xeab66d,7)
   }
  }
@@ -108,14 +148,20 @@ function scenery(t,r,places,quality){
  for(let i=0;i<attempts;i++){
   const x=rand()*t.w,y=rand()*t.h,b=t.at(x,y),patch=Math.sin(x*.038+y*.018)+Math.sin(y*.049)+Math.cos(x*.023-y*.035);
   if(b<4||b>t.snow+10||patch<-.35||Math.abs(t.at(x+3,y)-b)>3||cities.some(p=>Math.hypot(p.x-x,p.y-y)<16))continue;
-  const H=(3+rand()*6)*(r==='B'?2:r==='S'?1.5:1);
+  const H=(2+rand()*5)*(r==='B'?2:r==='S'?1.5:1);
   let tint=pal[r]||0x315550;
   if(r==='B'&&patch>1)tint=rand()>.42?0xae4722:0xb97826;
   if(r==='V'&&patch<.5)tint=0x427360;
   if(r==='S'&&patch>.8)tint=0x2d712d;
   cone(x,y,b-2,H*.71,H*.085,H*.052,0x513a2b,3);
-  cone(x,y,b+H*.23,H*.78,H*(r==='S'?.43:.24),r==='S'?H*.22:0,tint,4);
-  if(r!=='S'&&r!=='V')cone(x,y,b+H*.55,H*.65,H*.19,0,b>t.snow?0xcaddef:tint+0x101915,4)
+  if(r==='S'){
+   cone(x,y,b+H*.38,H*.36,H*.08,H*.46,tint,5);
+   cone(x,y,b+H*.74,H*.31,H*.46,H*.12,tint+0x18240d,5)
+  }else{
+   cone(x,y,b+H*.18,H*.59,H*.27,0,tint,6);
+   cone(x,y,b+H*.37,H*.57,H*.235,0,tint+0x0a1206,5)
+  }
+  if(r!=='S')cone(x,y,b+H*.55,H*.65,H*.19,0,b>t.snow?0xcaddef:tint+0x101915,4)
  }
  return data.slice(0,at)
 }
