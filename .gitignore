@@ -6,3 +6,9 @@ private/
 raw/
 node_modules/
 .DS_Store
+*.json
+*.html
+!index.html
+*.png
+*.jpg
+*.pdf
